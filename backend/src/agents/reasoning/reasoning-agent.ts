@@ -1,4 +1,4 @@
-import { CandidateCourier, CandidateResource, EmergencyCoordinationState } from '../../types';
+import { CandidateCourier, CandidateResource, EmergencyCoordinationState, BloodInventoryItem, DonorItem, CourierItem } from '../../types';
 import { MemoryStore } from '../../memory/memory-store';
 import { LLMClient } from '../../integrations/llm/llm-client';
 import { OSRMRoutingService } from '../../integrations/routing/osrm-routing-service';
@@ -16,7 +16,7 @@ export class ReasoningAgent {
     // 1. Fetch available inventory candidates
     const allInventory = memory.listInventory();
     const matchingInventory = allInventory.filter(
-      (inv) => normalized.compatibleGroups.includes(inv.bloodGroup) && inv.units > 0 && inv.status !== 'depleted'
+      (inv: BloodInventoryItem) => normalized.compatibleGroups.includes(inv.bloodGroup) && inv.units > 0 && inv.status !== 'depleted'
     );
 
     const candidateResources: CandidateResource[] = [];
@@ -52,7 +52,7 @@ export class ReasoningAgent {
     // 2. Fetch available donor candidates
     const allDonors = memory.listDonors();
     const matchingDonors = allDonors.filter(
-      (d) => normalized.compatibleGroups.includes(d.bloodGroup) && (d.availability === 'available' || d.availability === 'on_call')
+      (d: DonorItem) => normalized.compatibleGroups.includes(d.bloodGroup) && (d.availability === 'available' || d.availability === 'on_call')
     );
 
     for (const donor of matchingDonors) {
@@ -90,7 +90,7 @@ export class ReasoningAgent {
 
     // 3. Fetch candidate couriers
     const allCouriers = memory.listCouriers();
-    const activeCouriers = allCouriers.filter((c) => c.status === 'available' || c.status === 'assigned');
+    const activeCouriers = allCouriers.filter((c: CourierItem) => c.status === 'available' || c.status === 'assigned');
     const candidateCouriers: CandidateCourier[] = [];
 
     const topResource = candidateResources[0];

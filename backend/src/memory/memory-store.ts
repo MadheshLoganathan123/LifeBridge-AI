@@ -43,7 +43,7 @@ export class MemoryStore {
 
   public listRequests(): EmergencyRequest[] {
     return Array.from(this.emergencyRequests.values()).sort((a, b) => {
-      const urgencyOrder = { critical: 0, urgent: 1, standard: 2 };
+      const urgencyOrder: Record<string, number> = { critical: 0, urgent: 1, standard: 2 };
       const uA = urgencyOrder[a.urgency] ?? 2;
       const uB = urgencyOrder[b.urgency] ?? 2;
       if (uA !== uB) return uA - uB;

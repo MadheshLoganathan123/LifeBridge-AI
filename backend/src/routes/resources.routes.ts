@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { MemoryStore } from '../memory/memory-store';
+import { BloodInventoryItem, DonorItem, CourierItem } from '../types';
 
 const router = Router();
 
@@ -34,7 +35,7 @@ router.get('/blood-banks', (_req: Request, res: Response) => {
 // GET /api/blood-banks/:id
 router.get('/blood-banks/:id', (req: Request, res: Response) => {
   const memory = MemoryStore.getInstance();
-  const inventory = memory.listInventory().filter((i) => i.bloodBankId === req.params.id);
+  const inventory = memory.listInventory().filter((i: BloodInventoryItem) => i.bloodBankId === req.params.id);
 
   if (inventory.length === 0) {
     res.status(404).json({ error: 'Blood bank not found' });
@@ -56,10 +57,10 @@ router.get('/donors', (req: Request, res: Response) => {
   let donors = memory.listDonors();
 
   if (req.query.bloodGroup) {
-    donors = donors.filter((d) => d.bloodGroup === req.query.bloodGroup);
+    donors = donors.filter((d: DonorItem) => d.bloodGroup === req.query.bloodGroup);
   }
   if (req.query.availability) {
-    donors = donors.filter((d) => d.availability === req.query.availability);
+    donors = donors.filter((d: DonorItem) => d.availability === req.query.availability);
   }
 
   res.json(donors);
@@ -71,7 +72,7 @@ router.get('/couriers', (req: Request, res: Response) => {
   let couriers = memory.listCouriers();
 
   if (req.query.status) {
-    couriers = couriers.filter((c) => c.status === req.query.status);
+    couriers = couriers.filter((c: CourierItem) => c.status === req.query.status);
   }
 
   res.json(couriers);

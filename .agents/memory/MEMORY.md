@@ -1,1 +1,0 @@
-- [Orval/Zod compatibility](orval-zod-compat.md) — OpenAPI integer fields need a Zod 3-compatible contract shape.

@@ -1,4 +1,4 @@
-import { EmergencyCoordinationState, VerificationResult } from '../../types';
+import { EmergencyCoordinationState, ExecutionAction, VerificationResult } from '../../types';
 import { MemoryStore } from '../../memory/memory-store';
 
 export class VerificationAgent {
@@ -15,7 +15,7 @@ export class VerificationAgent {
     let hospitalAcknowledged = true;
 
     // 1. Verify Inventory Reservation Action
-    const resAction = actions.find((a) => a.type === 'reserve_inventory' || a.type === 'dispatch_donor_alert');
+    const resAction = actions.find((a: ExecutionAction) => a.type === 'reserve_inventory' || a.type === 'dispatch_donor_alert');
     if (resAction && resAction.status === 'confirmed') {
       inventoryReserved = true;
     } else {
@@ -23,7 +23,7 @@ export class VerificationAgent {
     }
 
     // 2. Verify Courier Assignment Action
-    const courierAction = actions.find((a) => a.type === 'assign_courier');
+    const courierAction = actions.find((a: ExecutionAction) => a.type === 'assign_courier');
     if (courierAction && courierAction.status === 'confirmed') {
       courierDispatched = true;
     } else {

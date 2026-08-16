@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { MemoryStore } from '../memory/memory-store';
-import { DashboardStats } from '../types';
+import { DashboardStats, EmergencyRequest, BloodInventoryItem, DonorItem, CourierItem } from '../types';
 
 const router = Router();
 
@@ -12,19 +12,19 @@ router.get('/stats', (_req: Request, res: Response) => {
   const donors = memory.listDonors();
   const couriers = memory.listCouriers();
 
-  const activeEmergencies = requests.filter((r) =>
+  const activeEmergencies = requests.filter((r: EmergencyRequest) =>
     ['analyzing', 'perceived', 'reasoned', 'planned', 'action_in_progress', 'recovered'].includes(r.status)
   ).length;
 
   const availableUnits = inventory
-    .filter((i) => i.status === 'available' || i.status === 'expiring')
-    .reduce((sum, item) => sum + item.units, 0);
+    .filter((i: BloodInventoryItem) => i.status === 'available' || i.status === 'expiring')
+    .reduce((sum: number, item: BloodInventoryItem) => sum + item.units, 0);
 
-  const availableDonors = donors.filter((d) => d.availability === 'available' || d.availability === 'on_call').length;
-  const activeDeliveries = couriers.filter((c) => c.status === 'assigned' || c.status === 'in_transit').length;
+  const availableDonors = donors.filter((d: DonorItem) => d.availability === 'available' || d.availability === 'on_call').length;
+  const activeDeliveries = couriers.filter((c: CourierItem) => c.status === 'assigned' || c.status === 'in_transit').length;
 
-  const recoveryCount = requests.reduce((sum, r) => sum + (r.recoveryCount || 0), 0);
-  const resolvedCount = requests.filter((r) => r.status === 'confirmed' || r.status === 'completed').length;
+  const recoveryCount = requests.reduce((sum: number, r: EmergencyRequest) => sum + (r.recoveryCount || 0), 0);
+  const resolvedCount = requests.filter((r: EmergencyRequest) => r.status === 'confirmed' || r.status === 'completed').length;
   const totalCount = Math.max(1, requests.length);
   const autonomousResolutionRate = Math.round((resolvedCount / totalCount) * 100);
 
