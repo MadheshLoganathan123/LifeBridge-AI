@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: infrastructure/docker/Dockerfile.backend
+    container_name: lifebridge-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - DATABASE_URL=postgresql://lifebridge:lifebridge_secret@postgres:5432/lifebridge_db
+      - REDIS_URL=redis://redis:6379
+      - LLM_PROVIDER=mock
+    depends_on:
+      - postgres
+      - redis
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: infrastructure/docker/Dockerfile.frontend
+    container_name: lifebridge-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: lifebridge-postgres
+    environment:
+      - POSTGRES_USER=lifebridge
+      - POSTGRES_PASSWORD=lifebridge_secret
+      - POSTGRES_DB=lifebridge_db
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    container_name: lifebridge-redis
+    ports:
+      - "6379:6379"

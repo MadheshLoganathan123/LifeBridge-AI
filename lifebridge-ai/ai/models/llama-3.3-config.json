@@ -1,0 +1,20 @@
+{
+  "model_name": "meta-llama/Llama-3.3-70B-Instruct",
+  "recommended_inference_server": "vLLM",
+  "quantization": "AWQ / bitsandbytes 4-bit (or full FP16 on multi-A100)",
+  "runtime_parameters": {
+    "temperature": 0.1,
+    "top_p": 0.9,
+    "max_tokens": 1024,
+    "frequency_penalty": 0.0,
+    "presence_penalty": 0.0,
+    "response_format": {
+      "type": "json_object"
+    }
+  },
+  "gpu_requirements": {
+    "fp16": "2x NVIDIA A100 (80GB) or 4x NVIDIA A10G (24GB)",
+    "awq_4bit": "1x NVIDIA RTX 4090 (24GB) or 1x NVIDIA A10 (24GB)"
+  },
+  "vllm_launch_command": "python3 -m vllm.entrypoints.openai.api_server --model meta-llama/Llama-3.3-70B-Instruct --port 8000 --max-model-len 4096 --gpu-memory-utilization 0.95"
+}

@@ -1,0 +1,41 @@
+name: LifeBridge AI CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Lint, Typecheck & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Root & Workspace Dependencies
+        run: |
+          npm install -g pnpm
+          pnpm install --frozen-lockfile || npm install
+
+      - name: Typecheck Backend
+        working-directory: backend
+        run: npm run build
+
+      - name: Typecheck Frontend
+        working-directory: frontend
+        run: npm run build
+
+      - name: Run Unit & Integration Tests
+        run: npx vitest run
+
+      - name: Build Docker Container
+        run: |
+          docker compose build --no-cache
